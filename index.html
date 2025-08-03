@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en" class="dark-mode">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discord Snowflake Comparison Tool</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lato&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Lato, sans-serif;
+            background: #1e2124;
+            color: #dcddde;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        main {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #36393f;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2em;
+            color: #fff;
+            font-weight: 300;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+            color: #b9bbbe;
+            font-weight: 300;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+
+        .input-icon {
+            font-size: 20px;
+            color: #7289da;
+            margin-right: 10px;
+        }
+
+        input[type="text"] {
+            background: #40444b;
+            border: 1px solid #484c52;
+            color: #dcddde;
+            padding: 12px 15px;
+            border-radius: 4px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #7289da;
+        }
+
+        .snowflake-input {
+            flex: 1;
+        }
+
+        .label-input {
+            width: 150px;
+        }
+
+        button {
+            background: #7289da;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-family: inherit;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background: #677bc4;
+        }
+
+        .btn-remove {
+            background: #f04747;
+            padding: 8px 12px;
+            font-size: 14px;
+        }
+
+        .btn-remove:hover {
+            background: #d73527;
+        }
+
+        .clear-btn {
+            background: #f04747;
+            margin-top: 20px;
+        }
+
+        .clear-btn:hover {
+            background: #d73527;
+        }
+
+        .comparison-section {
+            background: #2f3136;
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            border: 1px solid #484c52;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            color: #fff;
+            font-weight: 400;
+        }
+
+        .snowflake-item {
+            background: #40444b;
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border: 1px solid #484c52;
+            position: relative;
+        }
+
+        .snowflake-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .order-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #7289da;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .snowflake-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .snowflake-label {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+
+        .snowflake-id {
+            font-family: 'Fira Code', monospace;
+            font-size: 14px;
+            color: #b9bbbe;
+            word-break: break-all;
+        }
+
+        .snowflake-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .detail-group {
+            background: #36393f;
+            padding: 15px;
+            border-radius: 4px;
+            border: 1px solid #484c52;
+        }
+
+        .detail-label {
+            font-size: 12px;
+            color: #b9bbbe;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .detail-value.mono {
+            font-family: 'Fira Code', monospace;
+        }
+
+        .timestamp-display {
+            background: #2f3136;
+            padding: 15px;
+            border-radius: 4px;
+            border: 1px solid #484c52;
+            margin-top: 10px;
+        }
+
+        .timestamp-label {
+            font-size: 12px;
+            color: #b9bbbe;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .timestamp-value {
+            color: #fff;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .timestamp-sub {
+            color: #b9bbbe;
+            font-size: 14px;
+        }
+
+        .comparison-summary {
+            background: #2f3136;
+            padding: 20px;
+            border-radius: 6px;
+            border: 1px solid #484c52;
+            margin-bottom: 20px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .summary-item {
+            text-align: center;
+            padding: 15px;
+            background: #40444b;
+            border-radius: 4px;
+            border: 1px solid #484c52;
+        }
+
+        .summary-number {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #7289da;
+            margin-bottom: 5px;
+        }
+
+        .summary-label {
+            font-size: 12px;
+            color: #b9bbbe;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #b9bbbe;
+            padding: 40px 20px;
+            font-style: italic;
+        }
+
+        .error {
+            background: #f04747;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .chronological-order {
+            background: #2f3136;
+            padding: 20px;
+            border-radius: 6px;
+            border: 1px solid #484c52;
+            margin-bottom: 20px;
+        }
+
+        .order-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .order-item {
+            background: #40444b;
+            padding: 12px 15px;
+            border-radius: 4px;
+            border: 1px solid #484c52;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .order-position {
+            background: #7289da;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: bold;
+            min-width: 24px;
+            text-align: center;
+        }
+
+        .order-info {
+            flex: 1;
+            margin-left: 15px;
+        }
+
+        .order-name {
+            color: #fff;
+            font-weight: 500;
+        }
+
+        .order-time {
+            color: #b9bbbe;
+            font-size: 12px;
+            font-family: 'Fira Code', monospace;
+        }
+
+        @media (max-width: 768px) {
+            main {
+                padding: 20px;
+            }
+
+            .input-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .label-input {
+                width: 100%;
+            }
+
+            .snowflake-details {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Discord Snowflake Comparison Tool</h1>
+        <h2>Compare multiple Discord snowflakes and see their chronological order</h2>
+
+        <div class="input-section">
+            <div class="input-group">
+                <span class="input-icon">❄</span>
+                <input type="text" class="label-input" id="labelInput" placeholder="Label (optional)">
+                <input type="text" class="snowflake-input" id="snowflakeInput" placeholder="e.g. 86913608335773696">
+                <button onclick="addSnowflake()">Add Snowflake</button>
+            </div>
+            <div id="error-message"></div>
+        </div>
+
+        <div id="summarySection" style="display: none;">
+            <div class="comparison-summary">
+                <div class="section-title">Comparison Summary</div>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <div class="summary-number" id="totalCount">0</div>
+                        <div class="summary-label">Total Snowflakes</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-number" id="timeSpan">0</div>
+                        <div class="summary-label">Time Span (days)</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-number" id="avgInterval">0</div>
+                        <div class="summary-label">Avg Interval (hours)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="chronologicalSection" style="display: none;">
+            <div class="chronological-order">
+                <div class="section-title">Chronological Order (Oldest to Newest)</div>
+                <div class="order-list" id="orderList"></div>
+            </div>
+        </div>
+
+        <div class="comparison-section">
+            <div class="section-title">Snowflake Details</div>
+            <div id="snowflake-list">
+                <div class="empty-state">
+                    No snowflakes added yet. Paste a snowflake above to get started.
+                </div>
+            </div>
+            <button class="clear-btn" onclick="clearAll()" style="display: none;" id="clearBtn">Clear All</button>
+        </div>
+    </main>
+
+    <script>
+        let snowflakes = [];
+
+        function snowflakeToTimestamp(snowflake) {
+            const discordEpoch = 1420070400000;
+            const timestamp = (BigInt(snowflake) >> 22n) + BigInt(discordEpoch);
+            return Number(timestamp);
+        }
+
+        function formatDate(timestamp) {
+            const date = new Date(timestamp);
+            return date.toLocaleString('en-US', {
+                year: 'numeric',
+                month: 'numeric',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        function formatDateISO(timestamp) {
+            return new Date(timestamp).toISOString();
+        }
+
+        function getUnixSeconds(timestamp) {
+            return Math.floor(timestamp / 1000);
+        }
+
+        function getRelativeTime(timestamp) {
+            const now = Date.now();
+            const diffMs = now - timestamp;
+            const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+            const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+            const diffMinutes = Math.floor(diffMs / (1000 * 60));
+
+            if (diffDays > 0) {
+                return `${diffDays} day${diffDays !== 1 ? 's' : ''} ago`;
+            } else if (diffHours > 0) {
+                return `${diffHours} hour${diffHours !== 1 ? 's' : ''} ago`;
+            } else if (diffMinutes > 0) {
+                return `${diffMinutes} minute${diffMinutes !== 1 ? 's' : ''} ago`;
+            } else {
+                return 'Just now';
+            }
+        }
+
+        function addSnowflake() {
+            const snowflakeInput = document.getElementById('snowflakeInput');
+            const labelInput = document.getElementById('labelInput');
+            const errorDiv = document.getElementById('error-message');
+
+            const snowflakeId = snowflakeInput.value.trim();
+            const label = labelInput.value.trim() || `Snowflake ${snowflakes.length + 1}`;
+
+            errorDiv.innerHTML = '';
+
+            if (!snowflakeId) {
+                errorDiv.innerHTML = '<div class="error">Please enter a snowflake ID</div>';
+                return;
+            }
+
+            if (!/^\d{17,19}$/.test(snowflakeId)) {
+                errorDiv.innerHTML = '<div class="error">Invalid snowflake format. Should be 17-19 digits.</div>';
+                return;
+            }
+
+            // Check for duplicates
+            if (snowflakes.some(s => s.id === snowflakeId)) {
+                errorDiv.innerHTML = '<div class="error">This snowflake has already been added.</div>';
+                return;
+            }
+
+            try {
+                const timestamp = snowflakeToTimestamp(snowflakeId);
+                const snowflake = {
+                    id: snowflakeId,
+                    label: label,
+                    timestamp: timestamp
+                };
+
+                snowflakes.push(snowflake);
+
+                snowflakeInput.value = '';
+                labelInput.value = '';
+
+                renderSnowflakes();
+                renderSummary();
+                renderChronological();
+            } catch (error) {
+                errorDiv.innerHTML = '<div class="error">Error processing snowflake. Please check the ID.</div>';
+            }
+        }
+
+        function removeSnowflake(index) {
+            snowflakes.splice(index, 1);
+            renderSnowflakes();
+            renderSummary();
+            renderChronological();
+        }
+
+        function renderSnowflakes() {
+            const listDiv = document.getElementById('snowflake-list');
+            const clearBtn = document.getElementById('clearBtn');
+
+            if (snowflakes.length === 0) {
+                listDiv.innerHTML = '<div class="empty-state">No snowflakes added yet. Paste a snowflake above to get started.</div>';
+                clearBtn.style.display = 'none';
+                return;
+            }
+
+            clearBtn.style.display = 'block';
+
+            // Sort by timestamp for display order
+            const sortedSnowflakes = [...snowflakes].sort((a, b) => a.timestamp - b.timestamp);
+
+            listDiv.innerHTML = snowflakes.map((snowflake, index) => {
+                const chronOrder = sortedSnowflakes.findIndex(s => s.id === snowflake.id) + 1;
+
+                return `
+                    <div class="snowflake-item">
+                        <div class="order-badge">#${chronOrder}</div>
+                        <div class="snowflake-header">
+                            <div>
+                                <div class="snowflake-label">${snowflake.label}</div>
+                                <div class="snowflake-id">${snowflake.id}</div>
+                            </div>
+                            <button class="btn-remove" onclick="removeSnowflake(${index})">Remove</button>
+                        </div>
+
+                        <div class="timestamp-display">
+                            <div class="timestamp-label">Local Time</div>
+                            <div class="timestamp-value">${formatDate(snowflake.timestamp)}</div>
+                            <div class="timestamp-sub">${getRelativeTime(snowflake.timestamp)}</div>
+                        </div>
+
+                        <div class="snowflake-details">
+                            <div class="detail-group">
+                                <div class="detail-label">UNIX Seconds</div>
+                                <div class="detail-value mono">${getUnixSeconds(snowflake.timestamp)}</div>
+                            </div>
+                            <div class="detail-group">
+                                <div class="detail-label">ISO 8601</div>
+                                <div class="detail-value mono">${formatDateISO(snowflake.timestamp)}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderSummary() {
+            const summarySection = document.getElementById('summarySection');
+
+            if (snowflakes.length === 0) {
+                summarySection.style.display = 'none';
+                return;
+            }
+
+            summarySection.style.display = 'block';
+
+            const timestamps = snowflakes.map(s => s.timestamp).sort((a, b) => a - b);
+            const timeSpan = Math.floor((timestamps[timestamps.length - 1] - timestamps[0]) / (1000 * 60 * 60 * 24));
+
+            let avgInterval = 0;
+            if (timestamps.length > 1) {
+                const totalInterval = timestamps[timestamps.length - 1] - timestamps[0];
+                avgInterval = Math.floor(totalInterval / (timestamps.length - 1) / (1000 * 60 * 60));
+            }
+
+            document.getElementById('totalCount').textContent = snowflakes.length;
+            document.getElementById('timeSpan').textContent = timeSpan;
+            document.getElementById('avgInterval').textContent = avgInterval;
+        }
+
+        function renderChronological() {
+            const chronSection = document.getElementById('chronologicalSection');
+            const orderList = document.getElementById('orderList');
+
+            if (snowflakes.length === 0) {
+                chronSection.style.display = 'none';
+                return;
+            }
+
+            chronSection.style.display = 'block';
+
+            const sortedSnowflakes = [...snowflakes].sort((a, b) => a.timestamp - b.timestamp);
+
+            orderList.innerHTML = sortedSnowflakes.map((snowflake, index) => `
+                <div class="order-item">
+                    <div class="order-position">${index + 1}</div>
+                    <div class="order-info">
+                        <div class="order-name">${snowflake.label}</div>
+                        <div class="order-time">${formatDate(snowflake.timestamp)}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function clearAll() {
+            snowflakes = [];
+            renderSnowflakes();
+            renderSummary();
+            renderChronological();
+
+            document.getElementById('summarySection').style.display = 'none';
+            document.getElementById('chronologicalSection').style.display = 'none';
+        }
+
+        // Allow Enter key to add snowflake
+        document.getElementById('snowflakeInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addSnowflake();
+            }
+        });
+
+        document.getElementById('labelInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addSnowflake();
+            }
+        });
+    </script>
+</body>
+</html>
